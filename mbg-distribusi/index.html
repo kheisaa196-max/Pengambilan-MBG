@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍱 MBG — Distribusi Makanan Bergizi Gratis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" /></head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-icon">🍱</div>
+        <div>
+          <div class="header-title">MBG — Pengambilan Makanan Bergizi Gratis</div>
+          <div class="header-subtitle">Sistem Monitoring Pengambilan MBG Per Kelas</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill stat-total">
+          <span class="num" id="statTotal">0</span>
+          <span class="lbl">Total Kelas</span>
+        </div>
+        <div class="stat-pill stat-sudah">
+          <span class="num" id="statSudah">0</span>
+          <span class="lbl">Sudah</span>
+        </div>
+        <div class="stat-pill stat-belum">
+          <span class="num" id="statBelum">0</span>
+          <span class="lbl">Belum</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ===== PROGRESS BAR ===== -->
+    <div class="progress-card">
+      <div class="progress-icon">📊</div>
+      <div class="progress-content">
+        <div class="progress-info">
+          <span class="progress-label">Progress Distribusi Hari Ini</span>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FORM INPUT ===== -->
+    <div class="card">
+      <div class="card-head">
+        <h2><i class="fas fa-plus-circle"></i> Input Distribusi MBG</h2>
+      </div>
+      <div class="card-body">
+        <form id="mbgForm" onsubmit="submitData(event)">
+          <div class="form-grid">
+
+            <!-- Tingkat -->
+            <div class="form-group">
+              <label><i class="fas fa-layer-group"></i> Tingkat</label>
+              <select id="tingkat" required onchange="updatePreview()">
+                <option value="">-- Pilih --</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+
+            <!-- Jurusan -->
+            <div class="form-group">
+              <label><i class="fas fa-graduation-cap"></i> Jurusan</label>
+              <select id="jurusan" required onchange="updatePreview()">
+                <option value="">-- Pilih --</option>
+                <option value="RPL">RPL</option>
+                <option value="TKJ">TKJ</option>
+                <option value="PG">PG</option>
+              </select>
+            </div>
+
+            <!-- Nomor Kelas -->
+            <div class="form-group">
+              <label><i class="fas fa-hashtag"></i> Nomor Kelas</label>
+              <input type="number" id="nomorKelas" min="1" max="20" placeholder="Contoh: 2" required oninput="updatePreview()" />
+            </div>
+
+            <!-- Preview Nama Kelas -->
+            <div class="form-group">
+              <label><i class="fas fa-tag"></i> Nama Kelas (Otomatis)</label>
+              <div class="preview-box" id="previewKelas">— Belum dipilih —</div>
+            </div>
+
+            <!-- Jumlah Siswa -->
+            <div class="form-group">
+              <label><i class="fas fa-users"></i> Jumlah Siswa</label>
+              <input type="number" id="jumlahSiswa" min="1" placeholder="Contoh: 36" required />
+            </div>
+
+            <!-- Jumlah Porsi -->
+            <div class="form-group">
+              <label><i class="fas fa-bowl-food"></i> Jumlah Porsi MBG <span style="font-size:10px;color:var(--pink-400);font-weight:400">(otomatis)</span></label>
+              <input type="number" id="jumlahPorsi" min="1" placeholder="Otomatis dari jumlah siswa" readonly
+                style="background:var(--pink-100);color:var(--gray-600);cursor:not-allowed;" />
+            </div>
+
+            <!-- Tanggal -->
+            <div class="form-group">
+              <label><i class="fas fa-calendar"></i> Tanggal Distribusi</label>
+              <input type="date" id="tanggal" required />
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+              <label><i class="fas fa-flag"></i> Status</label>
+              <select id="status">
+                <option value="Belum">🔴 Belum</option>
+                <option value="Sudah">🟢 Sudah</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">
+              <i class="fas fa-undo"></i> Reset
+            </button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <i class="fas fa-paper-plane"></i> Simpan Data
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== FILTER & SEARCH ===== -->
+    <div class="card">
+      <div class="card-body" style="padding:16px 24px">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Cari kelas..." oninput="filterData()" />
+          </div>
+          <select class="filter-select" id="filterTingkat" onchange="filterData()">
+            <option value="">Semua Tingkat</option>
+            <option value="10">Tingkat 10</option>
+            <option value="11">Tingkat 11</option>
+            <option value="12">Tingkat 12</option>
+          </select>
+          <select class="filter-select" id="filterJurusan" onchange="filterData()">
+            <option value="">Semua Jurusan</option>
+            <option value="RPL">RPL</option>
+            <option value="TKJ">TKJ</option>
+            <option value="PG">PG</option>
+          </select>
+          <select class="filter-select" id="filterStatus" onchange="filterData()">
+            <option value="">Semua Status</option>
+            <option value="Sudah">🟢 Sudah</option>
+            <option value="Belum">🔴 Belum</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="resetFilter()">
+            <i class="fas fa-xmark"></i> Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TABEL DATA ===== -->
+    <div class="card">
+      <div class="card-head">
+        <h2><i class="fas fa-table"></i> Data Distribusi MBG</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadData()">
+          <i class="fas fa-rotate-right"></i> Refresh
+        </button>
+      </div>
+
+      <div class="state-box" id="loadingState">
+        <div class="spinner"></div>
+        <p>Memuat data...</p>
+        <span>Menghubungkan ke Google Sheets</span>
+      </div>
+
+      <div class="state-box" id="emptyState" style="display:none">
+        <i class="fas fa-inbox"></i>
+        <p>Belum ada data distribusi</p>
+        <span>Tambahkan data pertama di atas! 🎉</span>
+      </div>
+
+      <div class="table-wrap" id="tableWrap" style="display:none">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th><i class="fas fa-school"></i> Nama Kelas</th>
+              <th><i class="fas fa-users"></i> Siswa</th>
+              <th><i class="fas fa-bowl-food"></i> Porsi</th>
+              <th><i class="fas fa-calendar"></i> Tanggal</th>
+              <th><i class="fas fa-flag"></i> Status</th>
+              <th><i class="fas fa-gear"></i> Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    🍱 MBG Distribusi — Sistem Monitoring Makanan Bergizi Gratis &nbsp;|&nbsp; Data tersimpan di Google Sheets
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
